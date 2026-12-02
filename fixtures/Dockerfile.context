@@ -1,0 +1,8 @@
+# Measures build-context transfer of a large file tree (50k small files) from
+# the host into the builder. This is the step that makes `docker build` feel
+# slow in real projects with big working directories, and it exercises a
+# different path from a bind mount.
+ARG BASE=alpine:3.22
+FROM ${BASE}
+COPY tree/ /tree/
+RUN find /tree -type f | wc -l

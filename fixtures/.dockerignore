@@ -1,0 +1,6 @@
+# binddir holds the 50k-file filesystem fixture. Without this it would be
+# shipped as build context on every build, turning the build benchmark into a
+# context-transfer benchmark. Context transfer is measured separately and
+# deliberately by Dockerfile.context.
+binddir/
+images.env

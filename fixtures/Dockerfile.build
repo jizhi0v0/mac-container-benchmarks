@@ -1,0 +1,17 @@
+# Multi-stage build fixture for D1 (cold) / D2 (warm-cache) measurements.
+#
+# BASE is a pre-pulled toolchain image on purpose. An earlier version ran
+# `apt-get install build-essential` here, which made "cold build" mostly a
+# measurement of network download speed rather than of the container runtime.
+# With the toolchain baked in, the cold path is: context transfer -> parallel
+# compile -> layer export, which is what actually differs between runtimes.
+ARG BASE=gcc:14-bookworm
+FROM ${BASE} AS builder
+
+WORKDIR /src
+COPY app/ /src/
+RUN make -j"$(nproc)" all
+
+FROM ${BASE}
+COPY --from=builder /src/bench /usr/local/bin/bench
+CMD ["/usr/local/bin/bench"]
